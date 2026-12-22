@@ -2,22 +2,28 @@
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+cookies*.txt
 
-# OAuth credentials
-client_secret.json
-credentials.json
+# OAuth credentials & tokens
+client_secret*.json
+*client_secret*.json
+credentials*.json
 *token*.json
 
-# Local database
-data/*.sqlite3
-data/*.db
+# Local databases & sub-projects
+*.sqlite3
+*.sqlite
+*.db
+data/
+GTA6Factory/
 
-# ClipForge local data
-data/downloads/
-data/inbox/
-data/processing/
-data/output/
-data/failed/
+# Local temp/misc files
+=
+*.log
+*.ass
+*.reenc_tmp.mp4
 
 # Generated media
 *.mp4
@@ -45,6 +51,8 @@ Thumbs.db
 # Local backups
 *.backup
 *.bak
+backups/
+*.zip
 
 data/
 client_secret.json

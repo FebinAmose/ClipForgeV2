@@ -1,4 +1,6 @@
 import os
+import re
+from pathlib import Path
 
 import yt_dlp
 
@@ -8,14 +10,22 @@ from .config import DOWNLOADS
 def download_url(url):
     """
     Download a single authorized video source for ClipForge.
-
-    YouTube JS challenges are handled through:
-      - yt-dlp-ejs
-      - Deno
-
-    The downloader prefers the highest-quality video available up to
-    1440p, then merges it with the best available audio.
+    Reuses existing local download if present on disk.
     """
+    # Fast check: If video file with matching YouTube ID already exists locally in DOWNLOADS
+    patterns = [
+        r'(?:v=|\/)([a-zA-Z0-9_-]{11})',
+        r'youtu\.be\/([a-zA-Z0-9_-]{11})'
+    ]
+    for pat in patterns:
+        m = re.search(pat, url)
+        if m:
+            vid_id = m.group(1)
+            for existing in DOWNLOADS.glob(f"*{vid_id}*.mp4"):
+                if existing.is_file() and existing.stat().st_size > 1000000:
+                    clean_title = re.sub(r'\s*\[' + re.escape(vid_id) + r'\]', '', existing.stem).strip()
+                    print(f"[Downloader] Found existing local download: {existing.name}")
+                    return str(existing), clean_title or "Gameplay Source"
 
     out = str(
         DOWNLOADS / "%(title).160s [%(id)s].%(ext)s"
